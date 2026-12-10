@@ -18,6 +18,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 
 export function AchievementsSection() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   const awards = useMemo(
     () => ACHIEVEMENTS.filter((item) => item.category === "awards"),
@@ -35,6 +36,35 @@ export function AchievementsSection() {
   const activeItem: AchievementItem | null =
     selectedIndex >= 0 ? ACHIEVEMENTS[selectedIndex] : null;
 
+  const activeGallery = useMemo(() => {
+    if (!activeItem) return [];
+    const primary = {
+      imageUrl: activeItem.imageUrl,
+      imageAlt: activeItem.imageAlt,
+      caption: activeItem.caption,
+      label: "Award Photograph",
+    };
+    const supporting = (activeItem.supportingPhotos ?? []).map((photo, idx) => ({
+      imageUrl: photo.imageUrl,
+      imageAlt: photo.imageAlt,
+      caption: photo.caption,
+      label:
+        (activeItem.supportingPhotos?.length ?? 0) > 1
+          ? `Project Photo ${idx + 1}`
+          : "Project Photograph",
+    }));
+    return [primary, ...supporting];
+  }, [activeItem]);
+
+  const currentPhoto =
+    activeGallery[Math.min(activePhotoIndex, Math.max(activeGallery.length - 1, 0))] ??
+    null;
+
+  const openLightbox = (id: string, photoIdx = 0) => {
+    setSelectedId(id);
+    setActivePhotoIndex(photoIdx);
+  };
+
   useEffect(() => {
     if (!activeItem) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -42,6 +72,7 @@ export function AchievementsSection() {
       if (e.key === "ArrowRight") {
         const next = ACHIEVEMENTS[(selectedIndex + 1) % ACHIEVEMENTS.length];
         setSelectedId(next.id);
+        setActivePhotoIndex(0);
       }
       if (e.key === "ArrowLeft") {
         const prev =
@@ -49,6 +80,7 @@ export function AchievementsSection() {
             (selectedIndex - 1 + ACHIEVEMENTS.length) % ACHIEVEMENTS.length
           ];
         setSelectedId(prev.id);
+        setActivePhotoIndex(0);
       }
     };
     document.body.style.overflow = "hidden";
@@ -60,12 +92,12 @@ export function AchievementsSection() {
   }, [activeItem, selectedIndex]);
 
   const renderCard = (item: AchievementItem, idx: number, isMoment: boolean) => (
-    <Reveal key={item.id} delay={idx * 0.06}>
-      <article className="surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl">
+    <Reveal key={item.id} delay={idx * 0.07}>
+      <article className="surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1">
         <button
           type="button"
           data-cursor="explore"
-          onClick={() => setSelectedId(item.id)}
+          onClick={() => openLightbox(item.id, 0)}
           aria-label={`Open full view of ${item.title}`}
           className="focus-ring relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-left"
         >
@@ -93,19 +125,65 @@ export function AchievementsSection() {
           </span>
         </button>
 
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex flex-1 flex-col p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
             <span>{item.organization}</span>
             {item.date ? <span>{item.date}</span> : null}
           </div>
 
-          <h4 className="mt-2 font-display text-lg font-semibold text-[var(--text-primary)]">
+          <h4 className="mt-2 font-display text-base font-semibold text-[var(--text-primary)] sm:text-lg">
             {item.title}
           </h4>
 
-          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-2 flex-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
             {item.caption}
           </p>
+
+          {item.tags && item.tags.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {item.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          {item.supportingPhotos && item.supportingPhotos.length > 0 ? (
+            <div className="mt-4 flex items-center gap-3 border-t border-[var(--border-hairline)] pt-3.5">
+              {item.supportingPhotos.map((photo, pIdx) => (
+                <button
+                  key={photo.imageUrl}
+                  type="button"
+                  data-cursor="explore"
+                  onClick={() => openLightbox(item.id, pIdx + 1)}
+                  className="focus-ring group/thumb flex w-full items-center gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-2 text-left transition-colors hover:border-sky-400/45"
+                >
+                  <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                    <Image
+                      src={photo.imageUrl}
+                      alt={photo.imageAlt}
+                      fill
+                      sizes="64px"
+                      className="object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                      Project Photo
+                    </p>
+                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                      View Renewable Energy &amp; Oil-to-Gas booth
+                    </p>
+                  </div>
+                  <Expand className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       </article>
     </Reveal>
@@ -121,8 +199,8 @@ export function AchievementsSection() {
           <SectionHeader
             index="07"
             eyebrow="Awards & Recognition"
-            title="Milestones recognized on campus."
-            description="Genuine competition awards and presentation moments alongside faculty at Daffodil International University."
+            title="Milestones recognized on campus & beyond."
+            description="Genuine competition awards, school-level science fair recognition, and presentation moments alongside faculty."
           />
         </Reveal>
 
@@ -136,7 +214,7 @@ export function AchievementsSection() {
               </h3>
             </div>
           </Reveal>
-          <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
+          <div className="grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {awards.map((item, idx) => renderCard(item, idx, false))}
           </div>
         </div>
@@ -158,7 +236,7 @@ export function AchievementsSection() {
       </div>
 
       {/* Achievement Lightbox */}
-      {activeItem ? (
+      {activeItem && currentPhoto ? (
         <div
           role="dialog"
           aria-modal="true"
@@ -174,6 +252,7 @@ export function AchievementsSection() {
               <div className="min-w-0">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-sky-500 dark:text-sky-400">
                   {activeItem.event} · {activeItem.organization}
+                  {activeItem.date ? ` · ${activeItem.date}` : ""}
                 </p>
                 <h3
                   id="achievement-lightbox-title"
@@ -193,19 +272,39 @@ export function AchievementsSection() {
               </button>
             </div>
 
-            <div className="relative aspect-[16/11] max-h-[68vh] w-full bg-black">
+            <div className="relative aspect-[16/11] max-h-[64vh] w-full bg-black">
               <Image
-                src={activeItem.imageUrl}
-                alt={activeItem.imageAlt}
+                src={currentPhoto.imageUrl}
+                alt={currentPhoto.imageAlt}
                 fill
                 sizes="95vw"
                 className="object-contain"
               />
             </div>
 
+            {/* Supporting photo switcher when an achievement has multiple genuine photos */}
+            {activeGallery.length > 1 ? (
+              <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-primary)]/70 px-4 py-2.5">
+                {activeGallery.map((photo, pIdx) => (
+                  <button
+                    key={photo.imageUrl}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(pIdx)}
+                    className={`focus-ring rounded-lg border px-3 py-1 font-mono text-xs transition-colors ${
+                      activePhotoIndex === pIdx
+                        ? "border-sky-500/45 bg-sky-500/12 text-[var(--text-primary)]"
+                        : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {photo.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             <div className="flex flex-col gap-3 border-t border-[var(--border-hairline)] px-4 py-3.5 sm:px-6">
               <p className="text-sm text-[var(--text-secondary)]">
-                {activeItem.caption}
+                {currentPhoto.caption}
               </p>
 
               <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
@@ -217,7 +316,7 @@ export function AchievementsSection() {
                         (selectedIndex - 1 + ACHIEVEMENTS.length) %
                           ACHIEVEMENTS.length
                       ];
-                    setSelectedId(prev.id);
+                    openLightbox(prev.id, 0);
                   }}
                   className="focus-ring inline-flex items-center gap-1 rounded-md px-2 py-1 hover:text-[var(--text-primary)]"
                 >
@@ -232,7 +331,7 @@ export function AchievementsSection() {
                   onClick={() => {
                     const next =
                       ACHIEVEMENTS[(selectedIndex + 1) % ACHIEVEMENTS.length];
-                    setSelectedId(next.id);
+                    openLightbox(next.id, 0);
                   }}
                   className="focus-ring inline-flex items-center gap-1 rounded-md px-2 py-1 hover:text-[var(--text-primary)]"
                 >

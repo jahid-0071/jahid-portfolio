@@ -8,6 +8,9 @@ import type { ReactNode } from "react";
 import { SITE_CONFIG } from "@/config/site";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { ScrollSoundObserver } from "@/components/ScrollSoundObserver";
+import { SoundProvider } from "@/components/SoundProvider";
+import { SiteBuildIntro } from "@/components/SiteBuildIntro";
 import { TechBackground } from "@/components/TechBackground";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "@/styles/globals.css";
@@ -96,16 +99,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-screen antialiased selection:bg-sky-500/25 selection:text-sky-200">
         <ThemeProvider>
-          <TechBackground />
-          <CustomCursor />
-          <ScrollProgress />
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-sky-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-          >
-            Skip to main content
-          </a>
-          {children}
+          <SoundProvider>
+            <ScrollSoundObserver />
+            <TechBackground />
+            <SiteBuildIntro />
+            <CustomCursor />
+            <ScrollProgress />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-sky-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              Skip to main content
+            </a>
+            {children}
+          </SoundProvider>
         </ThemeProvider>
         <script
           type="application/ld+json"

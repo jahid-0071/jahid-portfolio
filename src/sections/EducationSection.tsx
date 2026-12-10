@@ -1,9 +1,14 @@
+"use client";
+
 import { BookOpen, Calendar, GraduationCap, MapPin } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { EDUCATION } from "@/data/education";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
 
 export function EducationSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="education"
@@ -20,7 +25,7 @@ export function EducationSection() {
 
         <div className="space-y-6">
           {EDUCATION.map((edu, idx) => (
-            <Reveal key={edu.id} delay={idx * 0.06}>
+            <Reveal key={edu.id} delay={idx * 0.06} soundCue="milestone">
               <article className="surface-card relative overflow-hidden rounded-3xl p-6 sm:p-9 lg:p-10">
                 <div
                   aria-hidden="true"
@@ -62,17 +67,42 @@ export function EducationSection() {
                         <BookOpen className="h-3.5 w-3.5 text-sky-400" />
                         <span>Study Focus</span>
                       </h4>
-                      <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                        {edu.focusAreas.map((area) => (
-                          <li key={area} className="flex items-start gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-sky-400"
-                            />
-                            <span>{area}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="relative mt-3.5 pl-4">
+                        <motion.div
+                          aria-hidden="true"
+                          initial={shouldReduceMotion ? { scaleY: 1 } : { scaleY: 0 }}
+                          whileInView={{ scaleY: 1 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                          style={{ transformOrigin: "top" }}
+                          className="absolute top-1.5 bottom-1.5 left-1 w-px bg-gradient-to-b from-sky-400/70 to-indigo-400/20"
+                        />
+                        <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
+                          {edu.focusAreas.map((area, aIdx) => (
+                            <motion.li
+                              key={area}
+                              initial={
+                                shouldReduceMotion
+                                  ? { opacity: 1 }
+                                  : { opacity: 0, x: -8 }
+                              }
+                              whileInView={{ opacity: 1, x: 0 }}
+                              viewport={{ once: true, amount: 0.2 }}
+                              transition={{
+                                duration: 0.38,
+                                delay: shouldReduceMotion ? 0 : 0.08 + aIdx * 0.06,
+                              }}
+                              className="relative flex items-start gap-2"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-2 -left-[15px] h-1.5 w-1.5 rounded-full bg-sky-400"
+                              />
+                              <span>{area}</span>
+                            </motion.li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
                     {edu.verifiedActivities.length > 0 ? (
@@ -80,17 +110,42 @@ export function EducationSection() {
                         <h4 className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">
                           Verified Campus Participation
                         </h4>
-                        <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          {edu.verifiedActivities.map((act) => (
-                            <li key={act} className="flex items-start gap-2">
-                              <span
-                                aria-hidden="true"
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400"
-                              />
-                              <span>{act}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <div className="relative mt-3.5 pl-4">
+                          <motion.div
+                            aria-hidden="true"
+                            initial={shouldReduceMotion ? { scaleY: 1 } : { scaleY: 0 }}
+                            whileInView={{ scaleY: 1 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ transformOrigin: "top" }}
+                            className="absolute top-1.5 bottom-1.5 left-1 w-px bg-gradient-to-b from-indigo-400/70 to-sky-400/20"
+                          />
+                          <ul className="space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            {edu.verifiedActivities.map((act, vIdx) => (
+                              <motion.li
+                                key={act}
+                                initial={
+                                  shouldReduceMotion
+                                    ? { opacity: 1 }
+                                    : { opacity: 0, x: -8 }
+                                }
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                transition={{
+                                  duration: 0.38,
+                                  delay: shouldReduceMotion ? 0 : 0.1 + vIdx * 0.07,
+                                }}
+                                className="relative flex items-start gap-2"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute top-1.5 -left-[15px] h-1.5 w-1.5 rounded-full bg-indigo-400"
+                                />
+                                <span>{act}</span>
+                              </motion.li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     ) : null}
                   </div>

@@ -4,6 +4,7 @@ import { AchievementsSection } from "@/sections/AchievementsSection";
 import { CertificatesSection } from "@/sections/CertificatesSection";
 import { CompetitiveProgrammingSection } from "@/sections/CompetitiveProgrammingSection";
 import { ContactSection } from "@/sections/ContactSection";
+import { DoorExperienceSection } from "@/sections/DoorExperienceSection";
 import { EducationSection } from "@/sections/EducationSection";
 import { Footer } from "@/sections/Footer";
 import { HeroSection } from "@/sections/HeroSection";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content" className="relative z-10">
         <HeroSection />
+        <DoorExperienceSection />
         <AboutSection />
         <SkillsSection />
         <JourneySection />

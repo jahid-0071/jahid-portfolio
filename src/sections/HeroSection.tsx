@@ -4,9 +4,11 @@ import { ArrowDown, ArrowUpRight, Compass, Mail } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { SITE_CONFIG } from "@/config/site";
 import { HeroVisualFrame } from "@/components/HeroVisualFrame";
+import { BlueprintTitleReveal } from "@/components/BlueprintTitleReveal";
 import { Magnetic } from "@/components/Magnetic";
 import { GitHubIcon, LinkedInIcon } from "@/components/SocialIcons";
 import { TypewriterHeading } from "@/components/TypewriterHeading";
+import { soundEngine } from "@/lib/soundEngine";
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -28,7 +30,10 @@ export function HeroSection() {
       className="relative flex min-h-screen items-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24"
     >
       {/* Subtle architectural grid & ambient glow */}
-      <div
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
         aria-hidden="true"
         className="architectural-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,black_40%,transparent_100%)]"
       />
@@ -46,7 +51,7 @@ export function HeroSection() {
           {/* Left Editorial Identity Column */}
           <div className="lg:col-span-7">
             <motion.div
-              {...fadeProps(0)}
+              {...fadeProps(0.08)}
               className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-sky-600 dark:text-sky-400"
             >
               <span className="h-2 w-2 rounded-full bg-sky-400" />
@@ -54,23 +59,46 @@ export function HeroSection() {
             </motion.div>
 
             <motion.p
-              {...fadeProps(0.06)}
+              {...fadeProps(0.16)}
               className="mt-6 font-mono text-sm font-medium uppercase tracking-[0.22em] text-[var(--text-secondary)]"
             >
               {SITE_CONFIG.brand.fullName}
             </motion.p>
 
+            <BlueprintTitleReveal />
+
             <motion.h1
-              {...fadeProps(0.12)}
-              className="mt-3 font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]"
+              {...fadeProps(0.22)}
+              className="relative mt-4 font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]"
             >
               {SITE_CONFIG.hero.headline.split("\n").map((line, idx) => (
-                <span key={line} className="block">
+                <span key={line} className="relative block">
+                  {/* Subtle outlined wireframe typography underlayer revealing first like blueprint construction */}
+                  {!shouldReduceMotion ? (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: [0, 0.42, 0.14] }}
+                      transition={{
+                        duration: 1.1,
+                        delay: idx === 0 ? 0.08 : 0.42,
+                        ease: "easeOut",
+                      }}
+                      style={{
+                        WebkitTextStroke: "1px rgba(56, 189, 248, 0.45)",
+                        color: "transparent",
+                      }}
+                      className="pointer-events-none absolute inset-0 select-none"
+                    >
+                      {line}
+                    </motion.span>
+                  ) : null}
+
                   <TypewriterHeading
                     text={line}
                     immediate
-                    charDelayMs={32}
-                    startDelayMs={idx === 0 ? 120 : 620}
+                    charDelayMs={30}
+                    startDelayMs={idx === 0 ? 220 : 680}
                     textClassName={
                       idx === 1
                         ? "bg-gradient-to-r from-sky-500 via-indigo-400 to-cyan-400 bg-clip-text text-transparent dark:from-sky-300 dark:via-indigo-300 dark:to-cyan-300"
@@ -82,7 +110,7 @@ export function HeroSection() {
             </motion.h1>
 
             <motion.p
-              {...fadeProps(0.18)}
+              {...fadeProps(0.36)}
               className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg"
             >
               {SITE_CONFIG.hero.summary}
@@ -90,12 +118,13 @@ export function HeroSection() {
 
             {/* Primary Action Buttons */}
             <motion.div
-              {...fadeProps(0.24)}
+              {...fadeProps(0.46)}
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
               <Magnetic>
                 <a
                   href={SITE_CONFIG.hero.primaryCta.href}
+                  onClick={() => soundEngine.playClick()}
                   className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-92"
                 >
                   <span>{SITE_CONFIG.hero.primaryCta.label}</span>
@@ -106,6 +135,7 @@ export function HeroSection() {
               <Magnetic>
                 <a
                   href={SITE_CONFIG.hero.secondaryCta.href}
+                  onClick={() => soundEngine.playClick()}
                   className="focus-ring inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/50"
                 >
                   <Compass className="h-4 w-4 text-sky-500 dark:text-sky-400" />
@@ -116,6 +146,7 @@ export function HeroSection() {
               <Magnetic>
                 <a
                   href={SITE_CONFIG.hero.tertiaryCta.href}
+                  onClick={() => soundEngine.playClick()}
                   className="focus-ring inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-transparent px-4 py-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <Mail className="h-4 w-4" />
@@ -126,7 +157,7 @@ export function HeroSection() {
 
             {/* Verified Social Links + Academic Metadata */}
             <motion.div
-              {...fadeProps(0.3)}
+              {...fadeProps(0.56)}
               className="mt-10 flex flex-wrap items-center gap-4 border-t border-[var(--border-hairline)] pt-6"
             >
               {github && github.verified ? (
@@ -184,7 +215,7 @@ export function HeroSection() {
 
           {/* Right Portrait + 3D Orbital Column */}
           <motion.div
-            {...fadeProps(0.2)}
+            {...fadeProps(0.26)}
             className="lg:col-span-5"
           >
             <HeroVisualFrame />
@@ -192,16 +223,19 @@ export function HeroSection() {
         </div>
 
         {/* Subtle Scroll Indicator */}
-        <div className="mt-12 flex justify-center lg:mt-16">
+        <motion.div
+          {...fadeProps(0.7)}
+          className="mt-12 flex justify-center lg:mt-16"
+        >
           <a
-            href="#about"
-            aria-label="Scroll to About section"
+            href="#door-experience"
+            aria-label="Scroll to Interactive Portal"
             className="focus-ring group inline-flex flex-col items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             <span>Scroll</span>
             <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
           </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

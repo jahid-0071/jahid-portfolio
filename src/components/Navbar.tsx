@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SITE_CONFIG } from "@/config/site";
 import { BrandMark } from "@/components/BrandMark";
 import { Magnetic } from "@/components/Magnetic";
+import { useSound } from "@/components/SoundProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { useActiveSection } from "@/hooks/useActiveSection";
+import { soundEngine } from "@/lib/soundEngine";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme, mounted } = useTheme();
+  const { soundEnabled, toggleSound } = useSound();
   const shouldReduceMotion = useReducedMotion();
 
   const sectionIds = useMemo(
@@ -86,6 +89,7 @@ export function Navbar() {
               <li key={item.id}>
                 <a
                   href={item.href}
+                  onClick={() => soundEngine.playNav()}
                   aria-current={isActive ? "page" : undefined}
                   className={`focus-ring relative rounded-md px-2 py-1.5 text-xs font-medium tracking-wide transition-colors xl:px-3 ${
                     isActive
@@ -111,7 +115,37 @@ export function Navbar() {
           <Magnetic strength={0.22} maxOffset={5}>
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={toggleSound}
+              aria-pressed={soundEnabled}
+              aria-label={
+                soundEnabled ? "Disable portfolio sound effects" : "Enable portfolio sound effects"
+              }
+              title={soundEnabled ? "Sound ON" : "Sound OFF"}
+              data-testid="sound-toggle-btn"
+              className={`focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-mono transition-colors ${
+                soundEnabled
+                  ? "border-sky-500/45 bg-sky-500/12 text-sky-600 dark:text-sky-300"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+              <span className="hidden sm:inline">
+                {soundEnabled ? "SFX ON" : "SFX OFF"}
+              </span>
+            </button>
+          </Magnetic>
+
+          <Magnetic strength={0.22} maxOffset={5}>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                toggleTheme();
+              }}
               aria-label={
                 mounted
                   ? `Switch to ${theme === "dark" ? "light" : "dark"} mode`
@@ -158,7 +192,10 @@ export function Navbar() {
                   <li key={item.id}>
                     <a
                       href={item.href}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => {
+                        soundEngine.playNav();
+                        setMobileOpen(false);
+                      }}
                       className={`focus-ring flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-colors ${
                         isActive
                           ? "border-sky-500/40 bg-sky-500/10 text-[var(--text-primary)]"

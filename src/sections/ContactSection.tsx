@@ -11,9 +11,11 @@ import {
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { Magnetic } from "@/components/Magnetic";
+import { ParticleBurst } from "@/components/ParticleBurst";
 import { GitHubIcon, LinkedInIcon } from "@/components/SocialIcons";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
+import { soundEngine } from "@/lib/soundEngine";
 
 type SubmitState =
   | { status: "idle" }
@@ -28,6 +30,7 @@ export function ContactSection() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
+  const [burstKey, setBurstKey] = useState(0);
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
 
   const github = SITE_CONFIG.socials.find((s) => s.id === "github");
@@ -104,6 +107,8 @@ export function ContactSection() {
       }
 
       if (data.delivered) {
+        setBurstKey((k) => k + 1);
+        soundEngine.playParticleBurst();
         setSubmitState({
           status: "sent",
           message:
@@ -124,6 +129,8 @@ export function ContactSection() {
           )}`
         : null;
 
+      setBurstKey((k) => k + 1);
+      soundEngine.playParticleBurst();
       setSubmitState({
         status: "fallback",
         message:
@@ -395,25 +402,29 @@ export function ContactSection() {
                   Validated locally &amp; server-side before submission.
                 </p>
 
-                <Magnetic disabled={submitState.status === "loading"}>
-                  <button
-                    type="submit"
-                    disabled={submitState.status === "loading"}
-                    className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--bg-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                  {submitState.status === "loading" ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      <span>Send Message</span>
-                    </>
-                  )}
-                  </button>
-                </Magnetic>
+                <div className="relative inline-flex">
+                  <ParticleBurst triggerKey={burstKey} count={14} />
+                  <Magnetic disabled={submitState.status === "loading"}>
+                    <button
+                      type="submit"
+                      onClick={() => soundEngine.playClick()}
+                      disabled={submitState.status === "loading"}
+                      className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--bg-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                    {submitState.status === "loading" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4" />
+                        <span>Send Message</span>
+                      </>
+                    )}
+                    </button>
+                  </Magnetic>
+                </div>
               </div>
             </form>
           </Reveal>

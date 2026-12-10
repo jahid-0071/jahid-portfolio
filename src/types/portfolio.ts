@@ -84,6 +84,12 @@ export interface CertificateItem {
 
 export type AchievementCategory = "awards" | "moments";
 
+export interface AchievementSupportingPhoto {
+  imageUrl: string;
+  imageAlt: string;
+  caption: string;
+}
+
 export interface AchievementItem {
   id: string;
   title: string;
@@ -94,6 +100,8 @@ export interface AchievementItem {
   caption: string;
   imageUrl: string;
   imageAlt: string;
+  tags?: string[];
+  supportingPhotos?: AchievementSupportingPhoto[];
 }
 
 export interface EducationEntry {

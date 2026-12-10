@@ -30,6 +30,29 @@ export const ACHIEVEMENTS: AchievementItem[] = [
       "Crest engraved Daffodil International University Orientation Program Summer 2025 1st Chess Competition",
   },
   {
+    id: "award-daulatpur-science-fair-2019",
+    title: "2nd Place — Daulatpur Upazila Science Fair & Project Show",
+    category: "awards",
+    event: "School-level Science Fair and Project Show",
+    organization: "Daulatpur Upazila",
+    date: "November 2019",
+    caption:
+      "2nd Place award at the school-level Daulatpur Upazila Science Fair & Project Show for presenting Renewable Energy and Oil-to-Gas projects.",
+    imageUrl: "/assets/achievements/science-fair-2019-award.jpeg",
+    imageAlt:
+      "Md. Jahid Hasan and team holding the 2nd Place award crest at Daulatpur Upazila Science Fair and Project Show in November 2019",
+    tags: ["Renewable Energy", "Oil-to-Gas Project"],
+    supportingPhotos: [
+      {
+        imageUrl: "/assets/achievements/science-fair-2019-project.jpeg",
+        imageAlt:
+          "Science fair showcase table displaying the Renewable Energy and Oil-to-Gas projects at Daulatpur Upazila Science Fair",
+        caption:
+          "Science fair project booth featuring the Renewable Energy and Oil-to-Gas models.",
+      },
+    ],
+  },
+  {
     id: "moment-swe-department-presentation",
     title: "Department of Software Engineering Award Presentation",
     category: "moments",

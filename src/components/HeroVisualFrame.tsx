@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { SITE_CONFIG } from "@/config/site";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -155,7 +155,10 @@ export function HeroVisualFrame() {
       />
 
       {/* Interactive Circular Portrait with 3D Tilt & Purple-to-Blue Gradient Ring */}
-      <div
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
         data-cursor="hero"
         data-testid="circular-profile-frame"
         onPointerMove={handlePointerMove}
@@ -204,10 +207,15 @@ export function HeroVisualFrame() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Minimal grounded identity tag underneath circular portrait ("Class of 2029" removed) */}
-      <div className="relative z-10 mt-5 flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/90 px-4 py-1.5 font-mono text-xs text-[var(--text-secondary)] backdrop-blur-md">
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 mt-5 flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/90 px-4 py-1.5 font-mono text-xs text-[var(--text-secondary)] backdrop-blur-md"
+      >
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         <span>{SITE_CONFIG.brand.location}</span>
         <span aria-hidden="true" className="text-[var(--text-muted)]">
@@ -216,7 +224,7 @@ export function HeroVisualFrame() {
         <span className="text-sky-600 dark:text-sky-400">
           {SITE_CONFIG.brand.title}
         </span>
-      </div>
+      </motion.div>
     </div>
   );
 }

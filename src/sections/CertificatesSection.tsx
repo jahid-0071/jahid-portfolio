@@ -19,6 +19,7 @@ import { CERTIFICATES } from "@/data/certificates";
 import type { CertificateFileType, CertificateItem } from "@/types/portfolio";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
+import { soundEngine } from "@/lib/soundEngine";
 
 const PdfCanvasViewer = dynamic(
   () =>
@@ -97,7 +98,10 @@ export function CertificatesSection() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setFilter(tab.id)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setFilter(tab.id);
+                  }}
                   className={`focus-ring rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors ${
                     active
                       ? "border-sky-500/45 bg-sky-500/12 text-[var(--text-primary)]"
@@ -113,16 +117,19 @@ export function CertificatesSection() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((cert, idx) => (
-            <Reveal key={cert.id} delay={idx * 0.05}>
+            <Reveal key={cert.id} delay={idx * 0.06} soundCue={idx === 0 ? "card" : "none"}>
               <article
                 data-cursor="open"
-                className="surface-card-interactive flex h-full flex-col overflow-hidden rounded-2xl"
+                className="surface-card-interactive flex h-full flex-col overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1"
               >
                 {/* Preview Surface */}
                 <button
                   type="button"
                   data-cursor="open"
-                  onClick={() => setSelectedId(cert.id)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSelectedId(cert.id);
+                  }}
                   aria-label={`View certificate: ${cert.title}`}
                   className="focus-ring group relative aspect-[16/11] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-left"
                 >

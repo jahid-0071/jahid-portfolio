@@ -1,4 +1,7 @@
+"use client";
+
 import { CheckCircle2, Compass, Orbit } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { JOURNEY_MILESTONES } from "@/data/journey";
 import type { JourneyPhase } from "@/types/portfolio";
 import { Reveal } from "@/components/Reveal";
@@ -32,6 +35,8 @@ const PHASE_META: Record<
 };
 
 export function JourneySection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="journey"
@@ -48,10 +53,15 @@ export function JourneySection() {
         </Reveal>
 
         <div className="relative mx-auto max-w-4xl">
-          {/* Vertical timeline spine */}
-          <div
+          {/* Progressive vertical timeline spine */}
+          <motion.div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-emerald-400/60 via-sky-400/50 to-indigo-400/40 sm:left-6"
+            initial={shouldReduceMotion ? { scaleY: 1 } : { scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "top" }}
+            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-emerald-400/70 via-sky-400/60 to-indigo-400/45 sm:left-6"
           />
 
           <ol className="space-y-8">
@@ -60,17 +70,33 @@ export function JourneySection() {
               const Icon = meta.Icon;
 
               return (
-                <Reveal key={milestone.id} delay={idx * 0.06}>
+                <Reveal
+                  key={milestone.id}
+                  delay={idx * 0.08}
+                  soundCue={idx === 0 ? "milestone" : "none"}
+                >
                   <li className="relative pl-12 sm:pl-16">
-                    {/* Timeline node */}
-                    <span
+                    {/* Sequential timeline marker */}
+                    <motion.span
                       aria-hidden="true"
+                      initial={
+                        shouldReduceMotion
+                          ? { scale: 1, opacity: 1 }
+                          : { scale: 0.5, opacity: 0 }
+                      }
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: shouldReduceMotion ? 0 : idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                       className={`absolute top-6 left-0.5 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm sm:left-2.5 sm:h-8 sm:w-8 ${meta.dotClass}`}
                     >
                       <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </span>
+                    </motion.span>
 
-                    <div className="surface-card-interactive rounded-2xl p-5 sm:p-6">
+                    <div className="surface-card-interactive rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-0.5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
